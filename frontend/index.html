@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Readmission Prediction System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <h2>Hospital Readmission System</h2>
+        </div>
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#followup">Follow-up Management</a>
+        </nav>
+    </header>
+
+    <main class="container" id="dashboard">
+
+        <section class="page-heading">
+            <h1>Hospital Readmission Prediction</h1>
+            <p>View patient information and generate readmission predictions.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Select Patient</h2>
+
+            <div class="selection-row">
+                <select id="encounterSelect">
+                    <option value="">Loading patients...</option>
+                </select>
+
+                <button id="viewPatientBtn" class="primary-btn">
+                    View Patient
+                </button>
+            </div>
+        </section>
+
+        <section class="panel" id="patientSection">
+            <h2>Patient Information</h2>
+
+            <div class="patient-information">
+                <div class="patient-card">
+                    <span>Patient Name</span>
+                    <strong id="patientName">--</strong>
+                </div>
+
+                <div class="patient-card">
+                    <span>Encounter ID</span>
+                    <strong id="patientEncounterId">--</strong>
+                </div>
+
+                <div class="patient-card">
+                    <span>Age</span>
+                    <strong id="patientAge">--</strong>
+                </div>
+
+                <div class="patient-card">
+                    <span>City</span>
+                    <strong id="patientCity">--</strong>
+                </div>
+
+                <div class="patient-card">
+                    <span>Time in Hospital</span>
+                    <strong id="patientStay">--</strong>
+                </div>
+
+                <div class="patient-card">
+                    <span>Admission Type</span>
+                    <strong id="admissionType">--</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="predictionSection">
+            <h2>Readmission Prediction</h2>
+
+            <button id="predictBtn" class="primary-btn" disabled>
+                Generate Prediction
+            </button>
+
+            <div id="predictionResult" class="prediction-result hidden">
+                <h3>Prediction Outcome</h3>
+                <p id="predictionOutcome">--</p>
+
+                <h3>Prediction Probabilities</h3>
+
+                <div class="probability-row">
+                    <span>Readmission within 30 days</span>
+                    <strong id="probLess30">--</strong>
+                </div>
+
+                <div class="probability-row">
+                    <span>Readmission after 30 days</span>
+                    <strong id="probGreater30">--</strong>
+                </div>
+
+                <div class="probability-row">
+                    <span>No readmission</span>
+                    <strong id="probNoReadmission">--</strong>
+                </div>
+
+                <p id="followupEligibility" class="eligibility-message"></p>
+
+                <button id="addFollowupBtn" class="success-btn" disabled>
+                    Add to Follow-up
+                </button>
+            </div>
+        </section>
+
+        <section class="panel" id="followup">
+            <h2>Follow-up Management</h2>
+
+            <div class="table-wrapper">
+                <table id="followupTable">
+                    <thead>
+                        <tr>
+                            <th>Encounter ID</th>
+                            <th>Patient Name</th>
+                            <th>Age</th>
+                            <th>Phone Number</th>
+                            <th>Follow-up Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="followupTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="noFollowups" class="empty-message">
+                No patients currently in the follow-up list.
+            </p>
+        </section>
+
+        <p class="disclaimer">
+            Demo project notice: Patient contact information is synthetic
+            demonstration data. Predictions are for academic demonstration
+            only and must not be used for clinical decisions.
+        </p>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,356 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #263238;
+    line-height: 1.6;
+}
+
+/* Header */
+
+.header {
+    background: #ffffff;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.logo h2 {
+    color: #176b87;
+    font-size: 21px;
+}
+
+.header nav {
+    display: flex;
+    gap: 25px;
+}
+
+.header nav a {
+    text-decoration: none;
+    color: #34495e;
+    font-weight: 600;
+}
+
+.header nav a:hover {
+    color: #176b87;
+}
+
+/* Main layout */
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: #176b87;
+    margin-bottom: 5px;
+}
+
+.page-heading p {
+    color: #687782;
+}
+
+/* Panels */
+
+.panel {
+    background: #ffffff;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.panel h2 {
+    color: #176b87;
+    margin-bottom: 18px;
+    font-size: 21px;
+}
+
+/* Patient selection */
+
+.selection-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+select {
+    flex: 1;
+    min-width: 220px;
+    padding: 12px;
+    border: 1px solid #ccd6df;
+    border-radius: 6px;
+    font-size: 15px;
+    background: #ffffff;
+}
+
+/* Buttons */
+
+button {
+    border: none;
+    border-radius: 6px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.primary-btn {
+    background: #176b87;
+    color: white;
+}
+
+.primary-btn:hover:not(:disabled) {
+    background: #10536b;
+}
+
+.success-btn {
+    background: #218838;
+    color: white;
+    margin-top: 15px;
+}
+
+.success-btn:hover:not(:disabled) {
+    background: #176c2b;
+}
+
+.update-btn {
+    background: #218838;
+    color: white;
+    padding: 8px 12px;
+}
+
+.update-btn:hover:not(:disabled) {
+    background: #176c2b;
+}
+
+.remove-btn {
+    background: #dc3545;
+    color: white;
+    padding: 8px 12px;
+}
+
+.remove-btn:hover {
+    background: #b52a37;
+}
+
+/* Patient information */
+
+.patient-information {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.patient-card {
+    background: #f4f8fb;
+    border: 1px solid #e1e9ef;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.patient-card span {
+    color: #687782;
+    font-size: 13px;
+}
+
+.patient-card strong {
+    color: #263238;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* Prediction */
+
+.prediction-result {
+    margin-top: 22px;
+    padding: 20px;
+    background: #f4f8fb;
+    border-radius: 8px;
+    border: 1px solid #e1e9ef;
+}
+
+.prediction-result h3 {
+    color: #176b87;
+    margin-bottom: 12px;
+    margin-top: 12px;
+}
+
+.prediction-result h3:first-child {
+    margin-top: 0;
+}
+
+#predictionOutcome {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.probability-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #dce5eb;
+}
+
+.probability-row strong {
+    color: #176b87;
+}
+
+.eligibility-message {
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Follow-up table */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+thead {
+    background: #176b87;
+    color: #ffffff;
+}
+
+th,
+td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8ed;
+}
+
+th {
+    font-size: 14px;
+}
+
+td {
+    font-size: 14px;
+}
+
+tbody tr:hover {
+    background: #f5f9fc;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-pill.success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.empty-message {
+    text-align: center;
+    color: #78858f;
+    padding: 20px;
+}
+
+.disclaimer {
+    text-align: center;
+    color: #78858f;
+    font-size: 12px;
+    margin: 25px 0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .header nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .patient-information {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .selection-row {
+        flex-direction: column;
+    }
+
+    select {
+        width: 100%;
+    }
+
+    .probability-row {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .patient-information {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+}
