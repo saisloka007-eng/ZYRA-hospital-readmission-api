@@ -5,3 +5,6 @@ __pycache__/
 .env
 *.sql
 readmission_model_new.pklzyra_backup.sql
+inspect.py
+test_connection.py
+readmission_model_improved.pkl
