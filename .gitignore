@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
+*.sql
+readmission_model_new.pklzyra_backup.sql

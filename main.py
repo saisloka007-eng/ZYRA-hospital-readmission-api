@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi import HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -10,7 +11,7 @@ from database import get_db_connection
 app = FastAPI(title="Hospital Readmission Prediction API")
 
 # Load the 3-class model
-model_data = joblib.load("readmission_model_improved.pkl")
+model_data = joblib.load("readmission_model_new_compressed.pkl")
 
 model = model_data["model"]
 feature_columns = model_data["feature_columns"]
@@ -37,6 +38,8 @@ class PatientData(BaseModel):
     number_emergency: int
     number_outpatient: int
     admission_type_id: int
+class FollowUpUpdate(BaseModel):
+    appointment_done: str
 
 
 # Serve frontend files (CSS and JavaScript)
@@ -60,18 +63,25 @@ def get_patients():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute("""
-        SELECT encounter_id, age, time_in_hospital,
-               num_lab_procedures, num_medications,
-               number_inpatient, number_emergency,
-               number_outpatient, admission_type_id
-        FROM patient_encounters
-    """)
+    try:
+        cursor.execute("""
+            SELECT encounter_id, age, time_in_hospital,
+                   num_lab_procedures, num_medications,
+                   number_inpatient, number_emergency,
+                   number_outpatient, admission_type_id
+            FROM patient_encounters
+            ORDER BY encounter_id
+        """)
 
-    patients = cursor.fetchall()
+        patients = cursor.fetchall()
+        return patients
 
-    cursor.close()
-    connection.close()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+        cursor.close()
+        connection.close()
 
     return {
         "total_patients": len(patients),
@@ -214,45 +224,74 @@ def add_to_follow_up(encounter_id: int):
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    cursor.execute(
-        "SELECT encounter_id FROM patient_encounters WHERE encounter_id = %s",
-        (encounter_id,)
-    )
+    try:
+        # Check whether patient exists
+        cursor.execute(
+            "SELECT encounter_id FROM patient_encounters WHERE encounter_id = %s",
+            (encounter_id,)
+        )
 
-    patient = cursor.fetchone()
+        patient = cursor.fetchone()
 
-    if patient is None:
+        if patient is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Patient encounter not found"
+            )
+
+        # Check the latest prediction
+        cursor.execute(
+            """
+            SELECT predicted_class
+            FROM predictions
+            WHERE encounter_id = %s
+            ORDER BY prediction_time DESC
+            LIMIT 1
+            """,
+            (encounter_id,)
+        )
+
+        prediction = cursor.fetchone()
+
+        if prediction is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Generate a prediction before adding to follow-up"
+            )
+
+        predicted_class = str(prediction[0]).strip().upper()
+
+
+        # Check for existing follow-up
+        cursor.execute(
+            "SELECT followup_id FROM follow_up_list WHERE encounter_id = %s",
+            (encounter_id,)
+        )
+
+        existing = cursor.fetchone()
+
+        if existing:
+            return {
+                "message": "Encounter already in follow-up list"
+            }
+
+        # Add patient to follow-up
+        cursor.execute(
+            "INSERT INTO follow_up_list (encounter_id) VALUES (%s)",
+            (encounter_id,)
+        )
+
+        connection.commit()
+
+        return {
+            "message": "Encounter successfully added to follow-up list",
+            "encounter_id": encounter_id,
+            "status": "Pending"
+        }
+
+    finally:
         cursor.close()
         connection.close()
-        return {"message": "Patient encounter not found"}
-
-    cursor.execute(
-        "SELECT followup_id FROM follow_up_list WHERE encounter_id = %s",
-        (encounter_id,)
-    )
-
-    existing = cursor.fetchone()
-
-    if existing:
-        cursor.close()
-        connection.close()
-        return {"message": "Encounter already in follow-up list"}
-
-    cursor.execute(
-        "INSERT INTO follow_up_list (encounter_id) VALUES (%s)",
-        (encounter_id,)
-    )
-
-    connection.commit()
-    cursor.close()
-    connection.close()
-
-    return {
-        "message": "Encounter successfully added to follow-up list",
-        "encounter_id": encounter_id,
-        "status": "Pending"
-    }
-
 
 @app.get("/follow-up")
 def get_follow_up_list():
@@ -261,20 +300,21 @@ def get_follow_up_list():
     cursor = connection.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT
-            f.followup_id,
-            f.encounter_id,
-            f.followup_status,
-            f.added_at,
-            c.patient_name,
-            c.contact_reference,
-            c.city,
-            c.data_type
-        FROM follow_up_list f
-        JOIN patient_contacts c
-        ON f.encounter_id = c.encounter_id
-        ORDER BY f.added_at DESC
-    """)
+    SELECT
+        f.followup_id,
+        f.encounter_id,
+        f.followup_status,
+        f.added_at,
+        c.patient_name,
+        c.contact_reference,
+        c.phone_number,
+        c.city,
+        c.data_type
+    FROM follow_up_list f
+    JOIN patient_contacts c
+    ON f.encounter_id = c.encounter_id
+    ORDER BY f.added_at DESC
+""")
 
     followups = cursor.fetchall()
 
@@ -286,7 +326,58 @@ def get_follow_up_list():
         "follow_up_list": followups
     }
 
+@app.put("/follow-up/{encounter_id}")
+def update_follow_up(encounter_id: int, data: FollowUpUpdate):
 
+    appointment_done = data.appointment_done.strip().lower()
+
+    if appointment_done not in ["yes", "no"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Please select Yes or No"
+        )
+
+    new_status = "Success" if appointment_done == "yes" else "Cancelled"
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(
+            """
+            UPDATE follow_up_list
+            SET followup_status = %s
+            WHERE encounter_id = %s
+            """,
+            (new_status, encounter_id)
+        )
+
+        if cursor.rowcount == 0:
+            connection.rollback()
+
+            cursor.execute(
+                "SELECT encounter_id FROM follow_up_list WHERE encounter_id = %s",
+                (encounter_id,)
+            )
+
+            if cursor.fetchone() is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Follow-up record not found"
+                )
+
+        connection.commit()
+
+        return {
+            "message": "Follow-up status updated successfully",
+            "encounter_id": encounter_id,
+            "status": new_status
+        }
+
+    finally:
+        cursor.close()
+        connection.close()
+        
 @app.delete("/follow-up/{encounter_id}")
 def remove_from_follow_up(encounter_id: int):
 

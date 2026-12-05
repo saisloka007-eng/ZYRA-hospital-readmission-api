@@ -1,151 +1,247 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Readmission Prediction System</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/script.js" defer></script>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <header class="header">
-        <div class="logo">
-            <h2>Hospital Readmission System</h2>
+    <title>Hospital Readmission Prediction System</title>
+
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header>
+      <a href="/" class="brand">
+        <div class="brand-icon">♥️</div>
+
+        <div>
+          <div class="brand-name">ZYRA</div>
+          <div class="brand-tagline">Zero Yield Risk Analysis</div>
         </div>
-        <nav>
-            <a href="#dashboard">Dashboard</a>
-            <a href="#followup">Follow-up Management</a>
-        </nav>
+      </a>
+
+      <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#followups">Follow-ups</a>
+
+        <button
+          id="themeToggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch to dark mode"
+        >
+          🌙
+        </button>
+      </nav>
     </header>
 
-    <main class="container" id="dashboard">
+    <!-- MAIN CONTENT -->
+    <main>
+      <!-- DASHBOARD SECTION -->
+      <section id="dashboard">
+        <!-- WELCOME BANNER -->
+        <div class="welcome-section">
+          <div class="welcome-content">
+            <p class="welcome-tag">READMISSION CARE • PATIENT DASHBOARD</p>
 
-        <section class="page-heading">
-            <h1>Hospital Readmission Prediction</h1>
-            <p>View patient information and generate readmission predictions.</p>
-        </section>
+            <h1>Hello! Welcome back 👋</h1>
 
-        <section class="panel">
-            <h2>Select Patient</h2>
+            <h2>Your care dashboard starts here.</h2>
 
-            <div class="selection-row">
-                <select id="encounterSelect">
-                    <option value="">Loading patients...</option>
-                </select>
-
-                <button id="viewPatientBtn" class="primary-btn">
-                    View Patient
-                </button>
-            </div>
-        </section>
-
-        <section class="panel" id="patientSection">
-            <h2>Patient Information</h2>
-
-            <div class="patient-information">
-                <div class="patient-card">
-                    <span>Patient Name</span>
-                    <strong id="patientName">--</strong>
-                </div>
-
-                <div class="patient-card">
-                    <span>Encounter ID</span>
-                    <strong id="patientEncounterId">--</strong>
-                </div>
-
-                <div class="patient-card">
-                    <span>Age</span>
-                    <strong id="patientAge">--</strong>
-                </div>
-
-                <div class="patient-card">
-                    <span>City</span>
-                    <strong id="patientCity">--</strong>
-                </div>
-
-                <div class="patient-card">
-                    <span>Time in Hospital</span>
-                    <strong id="patientStay">--</strong>
-                </div>
-
-                <div class="patient-card">
-                    <span>Admission Type</span>
-                    <strong id="admissionType">--</strong>
-                </div>
-            </div>
-        </section>
-
-        <section class="panel" id="predictionSection">
-            <h2>Readmission Prediction</h2>
-
-            <button id="predictBtn" class="primary-btn" disabled>
-                Generate Prediction
-            </button>
-
-            <div id="predictionResult" class="prediction-result hidden">
-                <h3>Prediction Outcome</h3>
-                <p id="predictionOutcome">--</p>
-
-                <h3>Prediction Probabilities</h3>
-
-                <div class="probability-row">
-                    <span>Readmission within 30 days</span>
-                    <strong id="probLess30">--</strong>
-                </div>
-
-                <div class="probability-row">
-                    <span>Readmission after 30 days</span>
-                    <strong id="probGreater30">--</strong>
-                </div>
-
-                <div class="probability-row">
-                    <span>No readmission</span>
-                    <strong id="probNoReadmission">--</strong>
-                </div>
-
-                <p id="followupEligibility" class="eligibility-message"></p>
-
-                <button id="addFollowupBtn" class="success-btn" disabled>
-                    Add to Follow-up
-                </button>
-            </div>
-        </section>
-
-        <section class="panel" id="followup">
-            <h2>Follow-up Management</h2>
-
-            <div class="table-wrapper">
-                <table id="followupTable">
-                    <thead>
-                        <tr>
-                            <th>Encounter ID</th>
-                            <th>Patient Name</th>
-                            <th>Age</th>
-                            <th>Phone Number</th>
-                            <th>Follow-up Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="followupTableBody">
-                    </tbody>
-                </table>
-            </div>
-
-            <p id="noFollowups" class="empty-message">
-                No patients currently in the follow-up list.
+            <p>
+              Monitor patient records, review readmission predictions, and
+              manage follow-ups — all in one place.
             </p>
-        </section>
 
-        <p class="disclaimer">
-            Demo project notice: Patient contact information is synthetic
-            demonstration data. Predictions are for academic demonstration
-            only and must not be used for clinical decisions.
-        </p>
+            <div class="welcome-highlight">
+              ❤️ Smarter insights. Better care.
+            </div>
+          </div>
 
+          <!-- ECG IMAGE: ONLY ONCE -->
+          <div class="welcome-visual">
+            <img
+              src="https://www.texasc3.com/wp-content/uploads/2020/01/vascular-conditions.jpg"
+              alt="Medical ECG monitoring equipment"
+            />
+          </div>
+        </div>
+
+        <!-- DASHBOARD SUMMARY CARDS: ONLY ONE BLOCK -->
+        <div class="dashboard-stats">
+          <div class="stat-card">
+            <div class="stat-icon patients-icon">👥</div>
+            <div>
+              <p>Total Patients</p>
+              <h2 id="statTotalPatients">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon followup-icon">📋</div>
+            <div>
+              <p>Total Follow-ups</p>
+              <h2 id="statTotalFollowups">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon pending-icon">⏳</div>
+            <div>
+              <p>Pending</p>
+              <h2 id="statPending">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon success-icon">✓</div>
+            <div>
+              <p>Success</p>
+              <h2 id="statSuccess">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon cancelled-icon">✕</div>
+            <div>
+              <p>Cancelled</p>
+              <h2 id="statCancelled">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- PATIENT SELECTION -->
+        <div class="patient-selection">
+          <h2>Select Patient</h2>
+
+          <label for="encounterSelect"> Encounter ID </label>
+
+          <select id="encounterSelect">
+            <option value="">Select an Encounter ID</option>
+          </select>
+
+          <button type="button" id="viewPatientBtn">View Patient</button>
+        </div>
+
+        <!-- PATIENT PROFILE -->
+        <div class="patient-information" id="patientInformation">
+          <div class="patient-profile-header">
+            <div class="profile-icon">
+              <span>👤</span>
+            </div>
+
+            <div class="profile-heading">
+              <h2>Patient Profile</h2>
+              <p>Hospital Patient Record</p>
+            </div>
+
+            <div class="profile-label">PATIENT DETAILS</div>
+          </div>
+
+          <div class="patient-details-grid">
+            <div class="patient-card">
+              <h3>Patient Name</h3>
+              <p id="patientName">--</p>
+            </div>
+
+            <div class="patient-card">
+              <h3>Encounter ID</h3>
+              <p id="patientEncounterId">--</p>
+            </div>
+
+            <div class="patient-card">
+              <h3>Age</h3>
+              <p id="patientAge">--</p>
+            </div>
+
+            <div class="patient-card">
+              <h3>City</h3>
+              <p id="patientCity">--</p>
+            </div>
+
+            <div class="patient-card">
+              <h3>Days in Hospital</h3>
+              <p id="patientStay">--</p>
+            </div>
+
+            <div class="patient-card">
+              <h3>Admission Type ID</h3>
+              <p id="admissionType">--</p>
+            </div>
+          </div>
+
+          <div class="profile-footer">
+            Hospital Readmission Prediction System
+          </div>
+        </div>
+
+        <!-- READMISSION PREDICTION -->
+        <div class="prediction-section" id="predictionSection">
+          <h2>Readmission Risk Prediction</h2>
+
+          <button type="button" id="predictBtn">Generate Prediction</button>
+
+          <div class="prediction-result" id="predictionResult">
+            <h3>Prediction Outcome</h3>
+
+            <p id="predictionOutcome">Awaiting Prediction</p>
+
+            <h3>Readmission Probabilities</h3>
+
+            <div class="probability-cards">
+              <div class="probability-card">
+                <h4>Less than 30 Days</h4>
+                <p id="probLess30">--%</p>
+              </div>
+
+              <div class="probability-card">
+                <h4>Greater than 30 Days</h4>
+                <p id="probGreater30">--%</p>
+              </div>
+
+              <div class="probability-card">
+                <h4>No Readmission</h4>
+                <p id="probNoReadmission">--%</p>
+              </div>
+            </div>
+
+            <button type="button" id="addFollowupBtn" disabled>
+              Add to Follow-up
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOLLOW-UP MANAGEMENT -->
+      <section id="followups">
+        <h2>Follow-up Management</h2>
+
+        <div class="followup-section">
+          <h3>Follow-up Patients</h3>
+
+          <table id="followupTable">
+            <thead>
+              <tr>
+                <th>Encounter ID</th>
+                <th>Patient Age</th>
+                <th>Phone Number</th>
+                <th>Follow-up Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="followupTableBody">
+              <!-- Follow-up records will appear here -->
+            </tbody>
+          </table>
+
+          <p id="noFollowups">No patients added to the follow-up list yet.</p>
+        </div>
+      </section>
     </main>
 
-</body>
+    <!-- JAVASCRIPT CONNECTION -->
+    <script src="/static/script.js"></script>
+  </body>
 </html>

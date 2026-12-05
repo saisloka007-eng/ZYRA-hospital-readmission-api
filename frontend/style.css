@@ -1,356 +1,1083 @@
+/* ==========================================
+   ZYRA - HOSPITAL READMISSION SYSTEM
+   CLEAN CSS
+   Light Mode + Dark Mode
+========================================== */
+
+/* ==========================================
+   1. GLOBAL STYLING
+========================================== */
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --page-bg: #f0f8f5;
+  --card: #ffffff;
+  --heading: #1e293b;
+  --text: #475569;
+  --muted: #64748b;
+  --border: #e2e8f0;
+
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --primary-light: #d8f0ec;
+
+  --success-bg: #dcfce7;
+  --success-text: #15803d;
+
+  --danger-bg: #fee2e2;
+  --danger-text: #dc2626;
+
+  --warning-bg: #fef3c7;
+  --warning-text: #b45309;
+
+  --input-bg: #ffffff;
+  --table-header: #edf3f8;
+  --table-hover: #f7fafc;
+}
+
+:root[data-theme="dark"] {
+  --page-bg: #0b1220;
+  --card: #162235;
+  --heading: #f1f5f9;
+  --text: #e2e8f0;
+  --muted: #a7b4c7;
+  --border: #34445a;
+
+  --primary: #2dd4bf;
+  --primary-dark: #14b8a6;
+  --primary-light: #26394d;
+
+  --success-bg: #143d2b;
+  --success-text: #86efac;
+
+  --danger-bg: #451d2a;
+  --danger-text: #fca5a5;
+
+  --warning-bg: #45351a;
+  --warning-text: #fcd34d;
+
+  --input-bg: #202f43;
+  --table-header: #26364b;
+  --table-hover: #26364b;
 }
 
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f3f6fb;
-    color: #263238;
-    line-height: 1.6;
+  font-family: Arial, sans-serif;
+
+  /* Light mode: very light pastel green + blue */
+  background: linear-gradient(135deg, #f2faf1 0%, #f0f8fc 50%, #eaf5f8 100%);
+
+  color: var(--text);
+  line-height: 1.6;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
 }
 
-/* Header */
+/* Dark mode whole-page background */
+html[data-theme="dark"] body {
+  background: var(--page-bg);
+}
 
-.header {
-    background: #ffffff;
-    padding: 18px 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+h1,
+h2,
+h3,
+h4 {
+  color: var(--heading);
+}
+
+p,
+label,
+span {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* ==========================================
+   2. HEADER
+========================================== */
+
+header {
+  background-color: var(--card);
+  padding: 18px 5%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--border);
+
+  transition: background-color 0.25s ease;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo span {
+  font-size: 30px;
 }
 
 .logo h2 {
-    color: #176b87;
-    font-size: 21px;
+  color: var(--heading);
+  font-size: 22px;
 }
 
-.header nav {
-    display: flex;
-    gap: 25px;
+/* ==========================================
+   3. ZYRA BRAND
+========================================== */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
 }
 
-.header nav a {
-    text-decoration: none;
-    color: #34495e;
-    font-weight: 600;
+.brand-icon {
+  width: 38px;
+  height: 38px;
+
+  background: #0f766e;
+  color: #ffffff;
+
+  border-radius: 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 21px;
+
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.18);
 }
 
-.header nav a:hover {
-    color: #176b87;
+.brand-name {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+
+  color: var(--primary);
+  line-height: 1;
 }
 
-/* Main layout */
+.brand-tagline {
+  font-size: 10px;
+  color: var(--muted);
 
-.container {
-    width: 90%;
-    max-width: 1200px;
-    margin: 30px auto;
+  margin-top: 5px;
+  letter-spacing: 0.3px;
 }
 
-.page-heading {
-    margin-bottom: 25px;
+/* ==========================================
+   4. NAVIGATION
+========================================== */
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
-.page-heading h1 {
-    color: #176b87;
-    margin-bottom: 5px;
+nav a {
+  text-decoration: none;
+  color: var(--text);
+
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+
+  transition: all 0.25s ease;
 }
 
-.page-heading p {
-    color: #687782;
+nav a:hover {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  transform: translateY(-2px);
 }
 
-/* Panels */
-
-.panel {
-    background: #ffffff;
-    padding: 25px;
-    margin-bottom: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+nav a.active {
+  background-color: var(--primary);
+  color: #ffffff;
 }
 
-.panel h2 {
-    color: #176b87;
-    margin-bottom: 18px;
-    font-size: 21px;
+/* ==========================================
+   5. THEME TOGGLE
+========================================== */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background-color: var(--card);
+  color: var(--heading);
+
+  font-size: 20px;
+  cursor: pointer;
+
+  transition: all 0.25s ease;
 }
 
-/* Patient selection */
+.theme-toggle:hover {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
 
-.selection-row {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+/* ==========================================
+   6. MAIN CONTENT
+========================================== */
+
+main {
+  width: 90%;
+  max-width: 1200px;
+  margin: 35px auto;
+}
+
+section {
+  margin-bottom: 35px;
+}
+
+section > h1 {
+  font-size: 28px;
+  color: var(--heading);
+  margin-bottom: 5px;
+}
+
+section > p {
+  color: var(--muted);
+  margin-bottom: 25px;
+}
+
+h2 {
+  color: var(--heading);
+  margin-bottom: 18px;
+}
+
+h3 {
+  color: var(--heading);
+  margin-bottom: 15px;
+}
+
+/* ==========================================
+   7. WELCOME BANNER
+========================================== */
+
+.welcome-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 320px;
+
+  padding: 35px;
+  margin-bottom: 25px;
+
+  border-radius: 18px;
+  overflow: hidden;
+
+  background: linear-gradient(110deg, #eff6ff, #f8fafc);
+
+  border: 1px solid #dbeafe;
+}
+
+html[data-theme="dark"] .welcome-section {
+  background: linear-gradient(110deg, #162a3b, #1b293b);
+
+  border-color: #344a60;
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 2;
+
+  width: 60%;
+  max-width: 60%;
+}
+
+.welcome-content h1 {
+  font-size: clamp(24px, 3vw, 36px);
+  color: #172554;
+  margin: 15px 0;
+}
+
+html[data-theme="dark"] .welcome-content h1 {
+  color: #f1f5f9;
+}
+
+.welcome-content h2 {
+  font-size: clamp(18px, 2vw, 24px);
+  color: #2563eb;
+  margin-bottom: 15px;
+}
+
+html[data-theme="dark"] .welcome-content h2 {
+  color: #5eead4;
+}
+
+.welcome-content p {
+  color: #475569;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+html[data-theme="dark"] .welcome-content p {
+  color: #cbd5e1;
+}
+
+.welcome-visual {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  width: 45%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+.welcome-visual img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  display: block;
+
+  mask-image: linear-gradient(to right, transparent, black 30%);
+}
+
+/* ==========================================
+   8. DASHBOARD SUMMARY CARDS
+========================================== */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+
+  margin: 28px 0 32px;
+  width: 100%;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  background-color: var(--card);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  padding: 20px;
+
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.05);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+.stat-card p {
+  margin: 0 0 7px;
+  color: var(--muted);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stat-card h2 {
+  margin: 0;
+  color: var(--heading);
+
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+
+  border-radius: 14px;
+
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.patients-icon {
+  background: #ffffff;
+  color: #2563eb;
+}
+
+.followup-icon {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.pending-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.success-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.cancelled-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ==========================================
+   9. COMMON SECTION CARDS
+========================================== */
+
+.patient-selection,
+.patient-information,
+.prediction-section,
+.followup-section {
+  background-color: var(--card);
+  color: var(--text);
+
+  padding: 25px;
+  margin-top: 25px;
+
+  border-radius: 12px;
+  border: 1px solid var(--border);
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+
+  transition: background-color 0.25s ease;
+}
+
+.prediction-section {
+  border-top: 4px solid var(--primary);
+}
+
+/* ==========================================
+   10. PATIENT SELECTION
+========================================== */
+
+.patient-selection label {
+  display: block;
+
+  font-weight: 600;
+  margin-bottom: 8px;
+
+  color: var(--text);
 }
 
 select {
-    flex: 1;
-    min-width: 220px;
-    padding: 12px;
-    border: 1px solid #ccd6df;
-    border-radius: 6px;
-    font-size: 15px;
-    background: #ffffff;
+  width: 100%;
+  max-width: 450px;
+
+  padding: 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--input-bg);
+  color: var(--heading);
+
+  font-size: 15px;
+  margin-bottom: 15px;
 }
 
-/* Buttons */
+select option {
+  background-color: var(--input-bg);
+  color: var(--heading);
+}
+
+/* ==========================================
+   11. BUTTONS
+========================================== */
 
 button {
-    border: none;
-    border-radius: 6px;
-    padding: 11px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
+  background-color: #176b87;
+  color: #ffffff;
+
+  border: none;
+  padding: 12px 22px;
+
+  border-radius: 7px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #104f68;
 }
 
 button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  background-color: #64748b;
+  color: #e2e8f0;
+  cursor: not-allowed;
 }
 
-.primary-btn {
-    background: #176b87;
-    color: white;
+/* ==========================================
+   12. PATIENT INFORMATION
+========================================== */
+
+.patient-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
 }
 
-.primary-btn:hover:not(:disabled) {
-    background: #10536b;
+.detail-item {
+  background-color: #f4f8fc;
+  padding: 18px;
+
+  border-radius: 8px;
+  border-left: 4px solid #168c91;
 }
 
-.success-btn {
-    background: #218838;
-    color: white;
-    margin-top: 15px;
+html[data-theme="dark"] .detail-item {
+  background-color: #202f43;
+  border-left-color: #2dd4bf;
 }
 
-.success-btn:hover:not(:disabled) {
-    background: #176c2b;
+.detail-item label {
+  display: block;
+
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+
+  margin-bottom: 5px;
 }
 
-.update-btn {
-    background: #218838;
-    color: white;
-    padding: 8px 12px;
+.detail-item p {
+  color: var(--heading);
+
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.update-btn:hover:not(:disabled) {
-    background: #176c2b;
+.high-risk {
+  color: #dc2626;
+  font-weight: bold;
 }
 
-.remove-btn {
-    background: #dc3545;
-    color: white;
-    padding: 8px 12px;
-}
-
-.remove-btn:hover {
-    background: #b52a37;
-}
-
-/* Patient information */
+/* ==========================================
+   13. PATIENT PROFILE ID CARD
+========================================== */
 
 .patient-information {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+
+.patient-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+
+  margin-bottom: 20px;
+}
+
+.profile-icon {
+  width: 65px;
+  height: 65px;
+
+  border-radius: 50%;
+  background: #e8f0fe;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 32px;
+}
+
+html[data-theme="dark"] .profile-icon {
+  background: #26394d;
+}
+
+.profile-heading h2 {
+  margin: 0;
+  color: #1e3a8a;
+}
+
+html[data-theme="dark"] .profile-heading h2 {
+  color: #f1f5f9;
+}
+
+.profile-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-label {
+  margin-left: auto;
+
+  background: #dbeafe;
+  color: #1d4ed8;
+
+  padding: 7px 12px;
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.patient-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
 }
 
 .patient-card {
-    background: #f4f8fb;
-    border: 1px solid #e1e9ef;
-    border-radius: 8px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+  background-color: #f8fafc;
+  color: var(--text);
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  padding: 17px;
 }
 
-.patient-card span {
-    color: #687782;
-    font-size: 13px;
+html[data-theme="dark"] .patient-card {
+  background-color: #202f43;
+  border-color: #3a4b60;
 }
 
-.patient-card strong {
-    color: #263238;
-    font-size: 16px;
-    overflow-wrap: anywhere;
+.patient-card h3 {
+  font-size: 13px;
+  color: #64748b;
+
+  margin: 0 0 9px;
 }
 
-/* Prediction */
+html[data-theme="dark"] .patient-card h3 {
+  color: #a7b4c7;
+}
+
+.patient-card p {
+  font-size: 16px;
+  font-weight: 600;
+
+  color: #1e293b;
+  margin: 0;
+
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="dark"] .patient-card p {
+  color: #f1f5f9;
+}
+
+.profile-footer {
+  border-top: 1px solid var(--border);
+
+  margin-top: 20px;
+  padding-top: 15px;
+
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* ==========================================
+   14. PREDICTION SECTION
+========================================== */
 
 .prediction-result {
-    margin-top: 22px;
-    padding: 20px;
-    background: #f4f8fb;
-    border-radius: 8px;
-    border: 1px solid #e1e9ef;
-}
-
-.prediction-result h3 {
-    color: #176b87;
-    margin-bottom: 12px;
-    margin-top: 12px;
-}
-
-.prediction-result h3:first-child {
-    margin-top: 0;
+  margin-top: 25px;
+  color: var(--text);
 }
 
 #predictionOutcome {
-    font-size: 19px;
-    font-weight: bold;
-    margin-bottom: 15px;
+  display: inline-block;
+
+  background-color: #e8f5f4;
+  color: #13766f;
+
+  padding: 10px 18px;
+  border-radius: 7px;
+
+  font-weight: 700;
+  margin-bottom: 25px;
 }
 
-.probability-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 12px 0;
-    border-bottom: 1px solid #dce5eb;
+html[data-theme="dark"] #predictionOutcome {
+  background-color: #26394d;
+  color: #5eead4;
 }
 
-.probability-row strong {
-    color: #176b87;
+#predictionOutcome.high-risk {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-weight: 800;
 }
 
-.eligibility-message {
-    margin-top: 15px;
-    font-weight: 600;
+html[data-theme="dark"] #predictionOutcome.high-risk {
+  background-color: #451d2a;
+  color: #fca5a5;
+  border: 1px solid #7f1d1d;
 }
 
-.hidden {
-    display: none;
+/* ==========================================
+   15. PROBABILITY CARDS
+========================================== */
+
+.probability-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+
+  margin: 20px 0 25px;
 }
 
-/* Follow-up table */
+.probability-card {
+  padding: 25px 15px;
 
-.table-wrapper {
-    width: 100%;
-    overflow-x: auto;
+  background-color: #f4f8fc;
+  color: var(--text);
+
+  border-radius: 10px;
+  border: 1px solid #e2eaf2;
+
+  text-align: center;
+}
+
+html[data-theme="dark"] .probability-card {
+  background-color: #202f43;
+  border-color: #3a4b60;
+}
+
+.probability-card h4 {
+  color: #52677f;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+html[data-theme="dark"] .probability-card h4 {
+  color: #cbd5e1;
+}
+
+.probability-card p {
+  color: #176b87;
+
+  font-size: 28px;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .probability-card p {
+  color: #5eead4;
+}
+
+/* ==========================================
+   16. PREDICTION DETAILS
+========================================== */
+
+#predictionDetails {
+  margin-top: 20px;
+  padding: 18px;
+
+  background-color: #f4f8fc;
+  color: var(--text);
+
+  border-radius: 8px;
+}
+
+html[data-theme="dark"] #predictionDetails {
+  background-color: #202f43;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] #predictionDetails p,
+html[data-theme="dark"] #predictionDetails span {
+  color: #e2e8f0;
+}
+
+/* ==========================================
+   17. FOLLOW-UP TABLE
+========================================== */
+
+.followup-section {
+  overflow-x: auto;
 }
 
 table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
-}
+  width: 100%;
+  border-collapse: collapse;
 
-thead {
-    background: #176b87;
-    color: #ffffff;
+  margin-top: 15px;
+
+  background-color: var(--card);
+  color: var(--text);
 }
 
 th,
 td {
-    padding: 13px 12px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8ed;
+  padding: 14px;
+  text-align: left;
+
+  border-bottom: 1px solid var(--border);
 }
 
 th {
-    font-size: 14px;
+  background-color: var(--table-header);
+  color: var(--heading);
+
+  font-size: 14px;
 }
 
 td {
-    font-size: 14px;
+  color: var(--text);
+  font-size: 14px;
 }
 
 tbody tr:hover {
-    background: #f5f9fc;
+  background-color: var(--table-hover);
 }
 
-.status-pill {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-    background: #fff3cd;
-    color: #856404;
+#noFollowups {
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
 }
 
-.status-pill.success {
-    background: #d4edda;
-    color: #155724;
+/* ==========================================
+   18. FOLLOW-UP STATUS BADGES
+========================================== */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 85px;
+  padding: 8px 14px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
 }
 
-.action-buttons {
-    display: flex;
-    gap: 8px;
-    align-items: center;
+.status-success {
+  background-color: var(--success-bg);
+  color: var(--success-text);
 }
 
-.empty-message {
-    text-align: center;
-    color: #78858f;
-    padding: 20px;
+.status-cancelled {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
 }
 
-.disclaimer {
-    text-align: center;
-    color: #78858f;
-    font-size: 12px;
-    margin: 25px 0;
+.status-select {
+  padding: 10px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background-color: var(--input-bg);
+  color: var(--heading);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
 }
 
-/* Responsive layout */
+/* ==========================================
+   19. INPUTS
+========================================== */
+
+input,
+textarea {
+  background-color: var(--input-bg);
+  color: var(--heading);
+  border-color: var(--border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+/* ==========================================
+   20. DARK MODE PATIENT DATA TEXT FIX
+========================================== */
+
+html[data-theme="dark"] #patientName,
+html[data-theme="dark"] #patientEncounterId,
+html[data-theme="dark"] #patientAge,
+html[data-theme="dark"] #patientCity,
+html[data-theme="dark"] #patientStay,
+html[data-theme="dark"] #admissionType {
+  color: #ffffff !important;
+}
+
+/* ==========================================
+   21. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1200px) {
+  .dashboard-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
 @media (max-width: 768px) {
-    .header {
-        flex-direction: column;
-        gap: 12px;
-        text-align: center;
-    }
+  header {
+    flex-direction: column;
+    gap: 15px;
+  }
 
-    .header nav {
-        gap: 15px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
+  nav {
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 
-    .container {
-        width: 94%;
-    }
+  .patient-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-    .patient-information {
-        grid-template-columns: repeat(2, 1fr);
-    }
+  .probability-cards {
+    grid-template-columns: 1fr;
+  }
 
-    .selection-row {
-        flex-direction: column;
-    }
+  main {
+    width: 94%;
+  }
 
-    select {
-        width: 100%;
-    }
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 
-    .probability-row {
-        font-size: 13px;
-    }
+  .stat-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .stat-card h2 {
+    font-size: 23px;
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+
+    font-size: 18px;
+  }
+
+  .patient-details-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .welcome-section {
+    min-height: 420px;
+    padding: 25px;
+  }
+
+  .welcome-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .welcome-visual {
+    width: 100%;
+    height: 45%;
+
+    top: auto;
+    bottom: 0;
+
+    opacity: 0.35;
+  }
 }
 
 @media (max-width: 480px) {
-    .patient-information {
-        grid-template-columns: 1fr;
-    }
+  .patient-details {
+    grid-template-columns: 1fr;
+  }
 
-    .panel {
-        padding: 17px;
-    }
+  .patient-details-grid {
+    grid-template-columns: 1fr;
+  }
 
-    .page-heading h1 {
-        font-size: 23px;
-    }
+  section > h1 {
+    font-size: 23px;
+  }
+
+  .patient-selection,
+  .patient-information,
+  .prediction-section,
+  .followup-section {
+    padding: 17px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-label {
+    display: none;
+  }
+
+  .welcome-section {
+    min-height: 420px;
+  }
+}
+/* Light mode — white welcome board */
+html:not([data-theme="dark"]) .welcome-section {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
 }

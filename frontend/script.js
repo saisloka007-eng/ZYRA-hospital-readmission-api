@@ -1,449 +1,704 @@
+/* ==========================================
+   ZYRA - HOSPITAL READMISSION PREDICTION SYSTEM
+   Frontend JavaScript
+========================================== */
 
+// Currently selected patient
 let selectedPatient = null;
-let latestPrediction = null;
 
-const API_BASE = "";
+// All patient records
+let patients = [];
 
-// API helper
+// Most recent prediction class
+let latestPredictionClass = null;
+
+// ==========================================
+// 1. HELPER FUNCTION: API REQUESTS
+// ==========================================
+
 async function apiRequest(url, options = {}) {
-    const response = await fetch(`${API_BASE}${url}`, {
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {})
-        },
-        ...options
+  const response = await fetch(url, options);
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || data.message || "Something went wrong");
+  }
+
+  return data;
+}
+
+// ==========================================
+// 2. DASHBOARD SUMMARY CARDS
+// ==========================================
+
+function updateDashboardStats(followups) {
+  const totalPatientsEl = document.getElementById("statTotalPatients");
+
+  const totalFollowupsEl = document.getElementById("statTotalFollowups");
+
+  const pendingEl = document.getElementById("statPending");
+
+  const successEl = document.getElementById("statSuccess");
+
+  const cancelledEl = document.getElementById("statCancelled");
+
+  // Total patients
+  if (totalPatientsEl) {
+    totalPatientsEl.textContent = patients.length;
+  }
+
+  // Only update follow-up statistics when
+  // actual follow-up data has been provided.
+  if (!Array.isArray(followups)) {
+    return;
+  }
+
+  const pendingCount = followups.filter(
+    (item) => item.followup_status === "Pending",
+  ).length;
+
+  const successCount = followups.filter(
+    (item) => item.followup_status === "Success",
+  ).length;
+
+  const cancelledCount = followups.filter(
+    (item) => item.followup_status === "Cancelled",
+  ).length;
+
+  if (totalFollowupsEl) {
+    totalFollowupsEl.textContent = followups.length;
+  }
+
+  if (pendingEl) {
+    pendingEl.textContent = pendingCount;
+  }
+
+  if (successEl) {
+    successEl.textContent = successCount;
+  }
+
+  if (cancelledEl) {
+    cancelledEl.textContent = cancelledCount;
+  }
+}
+
+// ==========================================
+// 3. DARK MODE
+// ==========================================
+
+function applyTheme(theme) {
+  const selectedTheme = theme === "dark" ? "dark" : "light";
+
+  document.documentElement.setAttribute("data-theme", selectedTheme);
+
+  const themeToggle = document.getElementById("themeToggle");
+
+  if (themeToggle) {
+    if (selectedTheme === "dark") {
+      themeToggle.textContent = "☀️";
+
+      themeToggle.setAttribute("aria-label", "Switch to light mode");
+
+      themeToggle.setAttribute("title", "Switch to light mode");
+    } else {
+      themeToggle.textContent = "🌙";
+
+      themeToggle.setAttribute("aria-label", "Switch to dark mode");
+
+      themeToggle.setAttribute("title", "Switch to dark mode");
+    }
+  }
+
+  try {
+    localStorage.setItem("zyra-theme", selectedTheme);
+  } catch (error) {
+    console.warn("Unable to save theme preference:", error);
+  }
+}
+
+function initializeTheme() {
+  let savedTheme = "light";
+
+  try {
+    savedTheme = localStorage.getItem("zyra-theme") || "light";
+  } catch (error) {
+    console.warn("Unable to read saved theme:", error);
+  }
+
+  applyTheme(savedTheme);
+
+  const themeToggle = document.getElementById("themeToggle");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      const currentTheme =
+        document.documentElement.getAttribute("data-theme") || "light";
+
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+      applyTheme(newTheme);
     });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.detail || data.message || "Something went wrong.");
-    }
-
-    return data;
+  }
 }
 
-// Prevent database text from being interpreted as HTML
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-}
-
-// Format probability values
-function formatProbability(value) {
-    if (value === undefined || value === null) {
-        return "--";
-    }
-
-    const number = Number(value);
-
-    if (Number.isNaN(number)) {
-        return "--";
-    }
-
-    const percentage = number <= 1 ? number * 100 : number;
-
-    return `${percentage.toFixed(2)}%`;
-}
-
-// Load patients into dropdown
+// ==========================================
+// 4. LOAD ALL PATIENTS
+// ==========================================
 async function loadPatients() {
-    const dropdown = document.getElementById("encounterSelect");
+    const encounterSelect = document.getElementById("encounterSelect");
 
     try {
         const data = await apiRequest("/patients");
 
-        dropdown.innerHTML = '<option value="">Select a patient</option>';
+        patients = Array.isArray(data) ? data : (data.patients || []);
 
-        patients = data.patients || [];
+        if (encounterSelect) {
+            encounterSelect.innerHTML =
+                '<option value="">Select an Encounter ID</option>';
 
-        patients.forEach(patient => {
-            const option = document.createElement("option");
+            patients.forEach(function (patient) {
+                const option = document.createElement("option");
 
-            option.value = patient.encounter_id;
-            option.textContent =
-                `Encounter ${patient.encounter_id}`;
+                option.value = patient.encounter_id;
+                option.textContent = patient.encounter_id;
 
-            dropdown.appendChild(option);
-        });
+                encounterSelect.appendChild(option);
+            });
+        }
+
+        updateDashboardStats();
+
+        console.log("Patients loaded successfully:", patients);
 
     } catch (error) {
         console.error("Error loading patients:", error);
-        dropdown.innerHTML =
-            '<option value="">Unable to load patients</option>';
-
-        alert(error.message);
+        alert("Unable to load patients. Please check the backend.");
     }
 }
+// ==========================================
+// 5. DISPLAY PATIENT INFORMATION
+// ==========================================
 
-// Reset prediction section
-function resetPrediction() {
-    latestPrediction = null;
-
-    document.getElementById("predictionResult").classList.add("hidden");
-
-    document.getElementById("predictionOutcome").textContent = "--";
-    document.getElementById("probLess30").textContent = "--";
-    document.getElementById("probGreater30").textContent = "--";
-    document.getElementById("probNoReadmission").textContent = "--";
-
-    document.getElementById("followupEligibility").textContent = "";
-
-    document.getElementById("addFollowupBtn").disabled = true;
-    document.getElementById("predictBtn").disabled = !selectedPatient;
-}
-
-// View selected patient
 async function viewPatient() {
-    const encounterId =
-        document.getElementById("encounterSelect").value;
+  const encounterSelect = document.getElementById("encounterSelect");
 
-    if (!encounterId) {
-        alert("Please select a patient first.");
-        return;
+  const encounterId = encounterSelect ? encounterSelect.value : "";
+
+  if (!encounterId) {
+    alert("Please select an Encounter ID first.");
+
+    return;
+  }
+
+  try {
+    const patient = await apiRequest(`/patients/${encounterId}`);
+
+    if (patient.message) {
+      alert(patient.message);
+      return;
     }
 
-    try {
-        const patient = await apiRequest(
-            `/patients/${encodeURIComponent(encounterId)}`
-        );
+    selectedPatient = patient;
+    latestPredictionClass = null;
 
-        selectedPatient = patient;
+    // Patient information elements
 
-        document.getElementById("patientName").textContent =
-            patient.patient_name || "--";
+    const patientName = document.getElementById("patientName");
 
-        document.getElementById("patientEncounterId").textContent =
-            patient.encounter_id ?? "--";
+    const patientEncounterId = document.getElementById("patientEncounterId");
 
-        document.getElementById("patientAge").textContent =
-            patient.age ?? "--";
+    const patientAge = document.getElementById("patientAge");
 
-        document.getElementById("patientCity").textContent =
-            patient.city || "--";
+    const patientCity = document.getElementById("patientCity");
 
-        document.getElementById("patientStay").textContent =
-            patient.time_in_hospital ?? "--";
+    const patientStay = document.getElementById("patientStay");
 
-        document.getElementById("admissionType").textContent =
-            patient.admission_type_id ?? "--";
+    const admissionType = document.getElementById("admissionType");
 
-        resetPrediction();
-
-    } catch (error) {
-        console.error("Error loading patient:", error);
-        alert(error.message);
+    if (patientName) {
+      patientName.textContent = patient.patient_name || "Not available";
     }
+
+    if (patientEncounterId) {
+      patientEncounterId.textContent = patient.encounter_id;
+    }
+
+    if (patientAge) {
+      patientAge.textContent =
+        patient.age != null ? patient.age + " years" : "Not available";
+    }
+
+    if (patientCity) {
+      patientCity.textContent = patient.city || "Not available";
+    }
+
+    if (patientStay) {
+      patientStay.textContent =
+        patient.time_in_hospital != null
+          ? patient.time_in_hospital + " days"
+          : "Not available";
+    }
+
+    if (admissionType) {
+      admissionType.textContent = patient.admission_type_id ?? "Not available";
+    }
+
+    // Reset previous prediction
+
+    const predictionOutcome = document.getElementById("predictionOutcome");
+
+    if (predictionOutcome) {
+      predictionOutcome.textContent = "Awaiting Prediction";
+
+      predictionOutcome.classList.remove("high-risk");
+    }
+
+    const probLess30 = document.getElementById("probLess30");
+
+    const probGreater30 = document.getElementById("probGreater30");
+
+    const probNoReadmission = document.getElementById("probNoReadmission");
+
+    const detailsContent = document.getElementById("detailsContent");
+
+    const predictionDetails = document.getElementById("predictionDetails");
+
+    const addFollowupBtn = document.getElementById("addFollowupBtn");
+
+    if (probLess30) {
+      probLess30.textContent = "--%";
+    }
+
+    if (probGreater30) {
+      probGreater30.textContent = "--%";
+    }
+
+    if (probNoReadmission) {
+      probNoReadmission.textContent = "--%";
+    }
+
+    if (detailsContent) {
+      detailsContent.textContent = "";
+    }
+
+    if (predictionDetails) {
+      predictionDetails.style.display = "none";
+    }
+
+    if (addFollowupBtn) {
+      addFollowupBtn.disabled = true;
+
+      addFollowupBtn.textContent = "Add to Follow-up";
+    }
+
+    console.log("Patient information loaded:", patient);
+  } catch (error) {
+    console.error("Unable to fetch patient:", error);
+
+    alert("Unable to load patient information: " + error.message);
+  }
 }
 
-// Generate readmission prediction
+// ==========================================
+// 6. GENERATE READMISSION PREDICTION
+// ==========================================
+
 async function generatePrediction() {
-    if (!selectedPatient) {
-        alert("Please select a patient first.");
-        return;
+  if (!selectedPatient) {
+    alert("Please select and view a patient first.");
+
+    return;
+  }
+
+  const encounterId = selectedPatient.encounter_id;
+
+  const predictBtn = document.getElementById("predictBtn");
+
+  if (predictBtn) {
+    predictBtn.disabled = true;
+
+    predictBtn.textContent = "Generating Prediction...";
+  }
+
+  try {
+    const data = await apiRequest(`/predict/${encounterId}`, {
+      method: "POST",
+    });
+
+    const result = data.prediction_result;
+
+    // Save predicted class
+    latestPredictionClass = String(
+      result.predicted_class ?? result.prediction ?? "",
+    ).trim();
+
+    // Display prediction outcome
+
+    const predictionElement = document.getElementById("predictionOutcome");
+
+    if (predictionElement) {
+      predictionElement.textContent = result.prediction;
+
+      predictionElement.classList.toggle(
+        "high-risk",
+        latestPredictionClass === "<30",
+      );
     }
 
-    const button = document.getElementById("predictBtn");
-    button.disabled = true;
-    button.textContent = "Generating...";
+    // Display probabilities
 
-    try {
-        const encounterId = selectedPatient.encounter_id;
+    const probLess30 = document.getElementById("probLess30");
 
-        const data = await apiRequest(
-            `/predict/${encodeURIComponent(encounterId)}`,
-            { method: "POST" }
-        );
+    const probGreater30 = document.getElementById("probGreater30");
 
-        latestPrediction = data;
+    const probNoReadmission = document.getElementById("probNoReadmission");
 
-        // Support the common response field names
-        const predictedClass =
-            data.predicted_class ??
-            data.prediction ??
-            data.predicted_label;
+    const detailsContent = document.getElementById("detailsContent");
 
-        const probabilities = data.probabilities || data;
-
-        const less30 =
-            probabilities.risk_within_30_days ??
-            probabilities.prob_less_30 ??
-            probabilities["<30"];
-
-        const greater30 =
-            probabilities.chance_after_30_days ??
-            probabilities.prob_greater_30 ??
-            probabilities[">30"];
-
-        const noReadmission =
-            probabilities.chance_not_readmitted ??
-            probabilities.prob_no_readmission ??
-            probabilities["NO"];
-
-        const outcomeText =
-            data.prediction_text ??
-            data.prediction_label ??
-            predictedClass ??
-            "Prediction generated";
-
-        document.getElementById("predictionOutcome").textContent =
-            outcomeText;
-
-        document.getElementById("probLess30").textContent =
-            formatProbability(less30);
-
-        document.getElementById("probGreater30").textContent =
-            formatProbability(greater30);
-
-        document.getElementById("probNoReadmission").textContent =
-            formatProbability(noReadmission);
-
-        const eligibilityMessage =
-            document.getElementById("followupEligibility");
-
-        const addButton =
-            document.getElementById("addFollowupBtn");
-
-        // Do not allow NO predictions into the follow-up list
-        if (predictedClass === "NO") {
-            eligibilityMessage.textContent =
-                "This patient is not eligible for the follow-up list based on this prediction.";
-
-            eligibilityMessage.style.color = "#b52a37";
-
-            addButton.disabled = true;
-
-        } else if (
-            predictedClass === "<30" ||
-            predictedClass === ">30"
-        ) {
-            eligibilityMessage.textContent =
-                "This patient is eligible to be added to the follow-up list.";
-
-            eligibilityMessage.style.color = "#218838";
-
-            addButton.disabled = false;
-
-        } else {
-            eligibilityMessage.textContent =
-                "Could not determine follow-up eligibility. Please check the prediction response.";
-
-            eligibilityMessage.style.color = "#b52a37";
-
-            addButton.disabled = true;
-        }
-
-        document.getElementById("predictionResult")
-            .classList.remove("hidden");
-
-    } catch (error) {
-        console.error("Prediction error:", error);
-        alert(error.message);
-
-    } finally {
-        button.disabled = false;
-        button.textContent = "Generate Prediction";
+    if (probLess30) {
+      probLess30.textContent =
+        Number(result.risk_within_30_days).toFixed(2) + "%";
     }
+
+    if (probGreater30) {
+      probGreater30.textContent =
+        Number(result.chance_after_30_days).toFixed(2) + "%";
+    }
+
+    if (probNoReadmission) {
+      probNoReadmission.textContent =
+        Number(result.chance_not_readmitted).toFixed(2) + "%";
+    }
+
+    // Display prediction details
+
+    if (detailsContent) {
+      detailsContent.textContent = result.formatted_output || "";
+    }
+
+    const predictionDetails = document.getElementById("predictionDetails");
+
+    // Enable follow-up after prediction.
+    // If prediction is NO, addToFollowUp()
+    // will ask the user for confirmation.
+
+    const addFollowupBtn = document.getElementById("addFollowupBtn");
+
+    if (addFollowupBtn) {
+      addFollowupBtn.disabled = false;
+
+      addFollowupBtn.textContent = "Add to Follow-up";
+    }
+
+    console.log("Prediction generated:", result);
+  } catch (error) {
+    console.error("Prediction error:", error);
+
+    alert("Unable to generate prediction. Please try again.");
+  } finally {
+    if (predictBtn) {
+      predictBtn.disabled = false;
+
+      predictBtn.textContent = "Generate Prediction";
+    }
+  }
 }
 
-// Add patient to follow-up list
+// ==========================================
+// 7. ADD PATIENT TO FOLLOW-UP LIST
+// ==========================================
+
 async function addToFollowUp() {
-    if (!selectedPatient || !latestPrediction) {
-        alert("Please generate a prediction first.");
-        return;
+  if (!selectedPatient) {
+    alert("Please select a patient first.");
+
+    return;
+  }
+
+  const encounterId = selectedPatient.encounter_id;
+
+  const isNoReadmission = latestPredictionClass === "NO";
+
+  if (isNoReadmission) {
+    const confirmAction = confirm(
+      "This patient is predicted NOT to be readmitted.\n\n" +
+        "Do you still want to add this patient to the follow-up list?",
+    );
+
+    if (!confirmAction) {
+      return;
     }
+  }
 
-    const predictedClass =
-        latestPrediction.predicted_class ??
-        latestPrediction.prediction ??
-        latestPrediction.predicted_label;
+  try {
+    const data = await apiRequest(`/follow-up/${encounterId}`, {
+      method: "POST",
+    });
 
-    // Frontend protection for NO predictions
-    if (predictedClass === "NO") {
-        alert("Patients predicted as NO cannot be added to follow-up.");
-        return;
-    }
+    alert(data.message);
 
-    if (predictedClass !== "<30" && predictedClass !== ">30") {
-        alert("The prediction result is not eligible for follow-up.");
-        return;
-    }
+    await loadFollowUps();
+  } catch (error) {
+    console.error("Follow-up error:", error);
 
-    try {
-        await apiRequest(
-            `/follow-up/${encodeURIComponent(selectedPatient.encounter_id)}`,
-            { method: "POST" }
-        );
-
-        alert("Patient added to the follow-up list successfully!");
-
-        await loadFollowUps();
-
-    } catch (error) {
-        console.error("Add follow-up error:", error);
-        alert(error.message);
-    }
+    alert("Unable to add patient: " + error.message);
+  }
 }
 
-// Load follow-up list
-async function loadFollowUps() {
-    const tableBody =
-        document.getElementById("followupTableBody");
+// ==========================================
+// 8. LOAD FOLLOW-UP LIST
+// ==========================================
 
-    const noFollowups =
-        document.getElementById("noFollowups");
+async function loadFollowUps() {
+  const tableBody = document.getElementById("followupTableBody");
+
+  const noFollowups = document.getElementById("noFollowups");
+
+  if (!tableBody) {
+    console.warn("Follow-up table body was not found.");
+
+    return;
+  }
+
+  try {
+    const data = await apiRequest("/follow-up");
+
+    const followups = data.follow_up_list || [];
+
+    // Update dashboard statistics
+    updateDashboardStats(followups);
 
     tableBody.innerHTML = "";
 
-    try {
-        const data = await apiRequest("/follow-up");
-
-        const followups = data.followups || data;
-
-        if (!Array.isArray(followups) || followups.length === 0) {
-            noFollowups.style.display = "block";
-            return;
-        }
-
-        noFollowups.style.display = "none";
-
-        followups.forEach(item => {
-            const row = document.createElement("tr");
-
-            const status = item.followup_status || "Pending";
-            const isSuccess = status.toLowerCase() === "success";
-
-            row.innerHTML = `
-                <td>${escapeHTML(item.encounter_id)}</td>
-                <td>${escapeHTML(item.patient_name || "--")}</td>
-                <td>${escapeHTML(item.age ?? "--")}</td>
-                <td>${escapeHTML(item.phone_number || "--")}</td>
-                <td>
-                    <span class="status-pill ${isSuccess ? "success" : ""}">
-                        ${escapeHTML(status)}
-                    </span>
-                </td>
-                <td>
-                    <div class="action-buttons">
-                        ${
-                            !isSuccess
-                                ? `<button class="update-btn"
-                                    data-id="${escapeHTML(item.encounter_id)}">
-                                    Update
-                                   </button>`
-                                : ""
-                        }
-
-                        <button class="remove-btn"
-                            data-id="${escapeHTML(item.encounter_id)}">
-                            Remove
-                        </button>
-                    </div>
-                </td>
-            `;
-
-            tableBody.appendChild(row);
-        });
-
-    } catch (error) {
-        console.error("Follow-up loading error:", error);
-        noFollowups.textContent =
-            "Unable to load the follow-up list: " + error.message;
-
+    if (followups.length === 0) {
+      if (noFollowups) {
         noFollowups.style.display = "block";
-    }
-}
+      }
 
-// Update follow-up status to Success
-async function updateFollowUp(encounterId) {
-    const confirmed = confirm(
-        "Do you want to mark this follow-up as Success?"
-    );
-
-    if (!confirmed) {
-        return;
+      return;
     }
 
-    try {
-        await apiRequest(
-            `/follow-up/${encodeURIComponent(encounterId)}`,
-            { method: "PATCH" }
-        );
-
-        alert("Follow-up status updated to Success!");
-
-        await loadFollowUps();
-
-    } catch (error) {
-        console.error("Update error:", error);
-        alert(error.message);
-    }
-}
-
-// Remove patient from follow-up list
-async function removeFromFollowUp(encounterId) {
-    const confirmed = confirm(
-        "Are you sure you want to remove this patient from the follow-up list?"
-    );
-
-    if (!confirmed) {
-        return;
+    if (noFollowups) {
+      noFollowups.style.display = "none";
     }
 
-    try {
-        await apiRequest(
-            `/follow-up/${encodeURIComponent(encounterId)}`,
-            { method: "DELETE" }
-        );
+    for (const followup of followups) {
+      const row = document.createElement("tr");
 
-        alert("Patient removed from the follow-up list.");
+      // Encounter ID
 
-        await loadFollowUps();
+      const encounterCell = document.createElement("td");
 
-    } catch (error) {
-        console.error("Remove error:", error);
-        alert(error.message);
-    }
-}
+      encounterCell.textContent = followup.encounter_id;
 
-// Button event listeners
-document.addEventListener("DOMContentLoaded", () => {
+      // Patient Age
 
-    document.getElementById("viewPatientBtn")
-        .addEventListener("click", viewPatient);
+      const ageCell = document.createElement("td");
 
-    document.getElementById("predictBtn")
-        .addEventListener("click", generatePrediction);
+      try {
+        const patient = await apiRequest(`/patients/${followup.encounter_id}`);
 
-    document.getElementById("addFollowupBtn")
-        .addEventListener("click", addToFollowUp);
+        ageCell.textContent =
+          patient.age != null ? patient.age + " years" : "--";
+      } catch (error) {
+        ageCell.textContent = "--";
+      }
 
-    // Handle Update and Remove buttons in the table
-    document.getElementById("followupTableBody")
-        .addEventListener("click", event => {
+      // Phone Number
 
-            const updateButton =
-                event.target.closest(".update-btn");
+      const phoneCell = document.createElement("td");
 
-            const removeButton =
-                event.target.closest(".remove-btn");
+      phoneCell.textContent = followup.phone_number || "Not available";
 
-            if (updateButton) {
-                updateFollowUp(updateButton.dataset.id);
-            }
+      // Follow-up Status
 
-            if (removeButton) {
-                removeFromFollowUp(removeButton.dataset.id);
-            }
+      const statusCell = document.createElement("td");
+
+      let statusSelect = null;
+
+      if (followup.followup_status === "Success") {
+        const badge = document.createElement("span");
+
+        badge.className = "status-badge status-success";
+
+        badge.textContent = "Success";
+
+        statusCell.appendChild(badge);
+      } else if (followup.followup_status === "Cancelled") {
+        const badge = document.createElement("span");
+
+        badge.className = "status-badge status-cancelled";
+
+        badge.textContent = "Cancelled";
+
+        statusCell.appendChild(badge);
+      } else {
+        statusSelect = document.createElement("select");
+
+        statusSelect.className = "status-select";
+
+        statusSelect.innerHTML = `
+                    <option value="">Select Status</option>
+                    <option value="yes">Success</option>
+                    <option value="no">Cancelled</option>
+                `;
+
+        statusCell.appendChild(statusSelect);
+      }
+
+      // Action Button
+
+      const actionCell = document.createElement("td");
+
+      const updateButton = document.createElement("button");
+
+      updateButton.textContent = "Update";
+
+      updateButton.className = "remove-followup-btn";
+
+      if (followup.followup_status !== "Pending") {
+        updateButton.disabled = true;
+
+        updateButton.textContent = "Updated";
+      } else {
+        updateButton.addEventListener("click", async function () {
+          if (!statusSelect || !statusSelect.value) {
+            alert("Please select a status.");
+
+            return;
+          }
+
+          updateButton.disabled = true;
+
+          updateButton.textContent = "Updating...";
+
+          await updateFollowUp(followup.encounter_id, statusSelect.value);
         });
+      }
 
-    document.getElementById("predictBtn").disabled = true;
-    document.getElementById("addFollowupBtn").disabled = true;
+      actionCell.appendChild(updateButton);
 
-    loadPatients();
-    loadFollowUps();
+      // Add cells to row
+
+      row.appendChild(encounterCell);
+      row.appendChild(ageCell);
+      row.appendChild(phoneCell);
+      row.appendChild(statusCell);
+      row.appendChild(actionCell);
+
+      tableBody.appendChild(row);
+    }
+  } catch (error) {
+    console.error("Error loading follow-ups:", error);
+
+    alert("Unable to load follow-up records.");
+  }
+}
+
+// ==========================================
+// 9. UPDATE FOLLOW-UP STATUS
+// ==========================================
+
+async function updateFollowUp(encounterId, appointmentDone) {
+  try {
+    const data = await apiRequest(`/follow-up/${encounterId}`, {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify({
+        appointment_done: appointmentDone,
+      }),
+    });
+
+    alert(
+      "Follow-up status updated successfully!\n" + "New Status: " + data.status,
+    );
+
+    // Reload table to show saved status
+    // and lock the completed status.
+
+    await loadFollowUps();
+  } catch (error) {
+    console.error("Update error:", error);
+
+    alert("Unable to update status: " + error.message);
+
+    await loadFollowUps();
+  }
+}
+
+// ==========================================
+// 10. REMOVE PATIENT FROM FOLLOW-UP LIST
+// ==========================================
+
+async function removeFromFollowUp(encounterId) {
+  const confirmed = confirm(
+    "Are you sure you want to remove this patient from the follow-up list?",
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    const data = await apiRequest(`/follow-up/${encounterId}`, {
+      method: "DELETE",
+    });
+
+    alert(data.message);
+
+    await loadFollowUps();
+  } catch (error) {
+    console.error("Error removing follow-up:", error);
+
+    alert("Unable to remove follow-up record: " + error.message);
+  }
+}
+
+// ==========================================
+// 11. CONNECT BUTTONS AND INITIALIZE
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+  // Initialize dark mode
+
+  initializeTheme();
+
+  // View patient button
+
+  const viewPatientBtn = document.getElementById("viewPatientBtn");
+
+  if (viewPatientBtn) {
+    viewPatientBtn.addEventListener("click", viewPatient);
+  }
+
+  // Generate prediction button
+
+  const predictBtn = document.getElementById("predictBtn");
+
+  if (predictBtn) {
+    predictBtn.addEventListener("click", generatePrediction);
+  }
+
+  // Add to follow-up button
+
+  const addFollowupBtn = document.getElementById("addFollowupBtn");
+
+  if (addFollowupBtn) {
+    addFollowupBtn.addEventListener("click", addToFollowUp);
+
+    addFollowupBtn.textContent = "Add to Follow-up";
+
+    addFollowupBtn.disabled = true;
+  }
+
+  // Load patient and follow-up data
+
+  loadPatients();
+
+  loadFollowUps();
 });
